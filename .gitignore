@@ -1,0 +1,17 @@
+# raw/processed data are fetched, not committed (respect source licenses; keep repo lean)
+data/raw/*.csv
+data/processed/*
+!data/processed/.gitkeep
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.uv/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# os
+.DS_Store

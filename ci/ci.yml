@@ -1,0 +1,19 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test-and-backtest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --extra dev
+      - name: Fetch data
+        run: uv run python data/fetch.py
+      - name: Unit tests (scoring engine)
+        run: uv run pytest -q
+      - name: Reproduce backtest + leaderboard
+        run: |
+          uv run python experiments/exp_0001_baseline_validation.py
+          uv run python experiments/exp_0002_elo_ratings.py
+      - name: Fail if leaderboard.md drifted from the reproduced result
+        run: git diff --exit-code leaderboard.md
