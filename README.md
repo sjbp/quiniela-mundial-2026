@@ -29,8 +29,9 @@ See [`leaderboard.md`](leaderboard.md) (auto-generated). Snapshot:
 ## Layout
 
 ```
-docs/        scoring.md · strategy.md · methodology.md · research_log.md (the lab notebook)
-porra/       scoring · data · ratings (Elo) · models/ · signals/ · backtest (the eval harness)
+docs/        scoring · strategy · methodology · research_log (lab notebook) · limitations (the audit)
+porra/       scoring · data · ratings (Elo) · models/ · signals/ · backtest (eval harness)
+             stats (FDR + power + n_eff gate) · field (pool-ranking metric: P(win), not just EV)
 experiments/ one numbered, reproducible script per experiment
 autoresearch/ the propose→implement→eval→log loop (scaffold)
 data/        raw/ (immutable source pulls) · processed/
@@ -38,14 +39,20 @@ figures/     analysis charts
 leaderboard.md   auto-generated ranking of strategies by out-of-sample PORRA points
 ```
 
+> **Before running the loop autonomously, read [`docs/limitations.md`](docs/limitations.md).** An
+> adversarial audit found the loop would (without guards) fool itself statistically and optimise the
+> wrong objective. The statistical gate (`porra/stats.py`) and the pool-ranking metric
+> (`porra/field.py`) are now in place; the accumulation layer and MD3 evaluator are still TODO.
+
 ## Run it
 
 ```bash
 uv sync                                            # or: pip install -e .
 python data/fetch.py                               # pull raw datasets (not committed)
 python experiments/exp_0001_baseline_validation.py # reproduce the empirical validation
-python experiments/exp_0002_elo_ratings.py         # first signal; rewrites leaderboard.md
-pytest                                             # verify the scoring engine (4 is impossible, etc.)
+python experiments/exp_0002_elo_ratings.py         # first signal; FDR/power gate + leaderboard.md
+python experiments/exp_0003_pool_ranking.py        # pool-ranking metric: P(win) vs EV (fig6)
+pytest                                             # scoring engine, stats gate, pool-rank harness
 ```
 
 ### CI

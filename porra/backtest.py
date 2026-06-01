@@ -72,4 +72,7 @@ def paired_bootstrap(df: pd.DataFrame, model_fn, baseline_fn,
         "mean_diff": float(diff.mean()),
         "ci95": [float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5))],
         "p_model_better": float((boot > 0).mean()),
+        # one-sided p-value (H0: model <= baseline) for the FDR / promotion gate
+        "p_value": float((boot <= 0).mean()),
+        "sd_diff": float(diff.std()),
     }
